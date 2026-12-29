@@ -7,10 +7,10 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test tests/*.test.cjs",
+    "test": "node --test tests/i18n.test.cjs tests/release.test.cjs tests/switcher.test.cjs tests/windows.test.cjs",
     "check": "cd plugins/project-switcher && node --check main.cjs && node --check projects.cjs && node --check views.cjs && node --check i18n.cjs",
     "deploy": "node scripts/deploy.cjs",
-    "build:binary": "bash scripts/build-binary.sh",
+    "build:binary": "node scripts/build-binary.cjs",
     "release:manifest": "node scripts/release.cjs"
   }
 }

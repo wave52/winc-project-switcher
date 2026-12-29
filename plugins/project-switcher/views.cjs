@@ -16,6 +16,7 @@ const button = (id, icon, tooltip, extra = {}) => ({
 const input = (id, placeholder, value = '') => ({ type: 'input', id, placeholder, value });
 const row = (children, gap = 6) => ({ type: 'box', direction: 'row', gap, children });
 const col = (children, gap = 3) => ({ type: 'box', direction: 'column', gap, children });
+const labelFont = process.platform === 'win32' ? 'Consolas' : 'Menlo';
 const matches = (p, q) =>
   [p.name, p.group, display(p)].join(' ').toLowerCase().includes(q.trim().toLowerCase());
 // Winc reveals a whole box at once. Keep the label on the parent backdrop
@@ -78,7 +79,7 @@ function managementRow(v, p, title, tip, pic, active, index, count, atTop) {
     alt: caption,
     source: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="28">${image}<text x="${
       inset + 2
-    }" y="18.5" font-family="Menlo" font-size="12" fill="${fill}">${escaped}</text></svg>`,
+    }" y="18.5" font-family="${labelFont}" font-size="12" fill="${fill}">${escaped}</text></svg>`,
   };
   // Backdrops can't receive clicks. A transparent SVG keeps the native
   // hotspot and tooltip without drawing a second copy of the label.
@@ -116,7 +117,8 @@ function view(v, { items, list, current, state }) {
     const toolbar = [back];
     if (key(current) && !ids.has(id(current)))
       toolbar.push(button('here', 'here.svg', t('here') + ' · ' + display(current)));
-    if (process.platform === 'darwin') toolbar.push(button('browse', 'winc:folder', t('browse')));
+    if (process.platform === 'darwin' || process.platform === 'win32')
+      toolbar.push(button('browse', 'winc:folder', t('browse')));
     toolbar.push(button('savepath', 'winc:check', t('savepath')));
     nodes.push(row(toolbar), input('path' + v.seq, t('path'), v.path));
     const recent = new Map(list.filter((p) => key(p) && !ids.has(id(p))).map((p) => [id(p), p]));

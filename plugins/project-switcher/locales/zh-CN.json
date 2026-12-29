@@ -52,6 +52,7 @@
   "invalidId": "项目标识无效。",
   "localImage": "请选择本机图片。",
   "smallPng": "请选择较小的 PNG 图片。",
+  "iconFailed": "无法转换这张图片，请选择 PNG、JPEG 或 WebP 图片。",
   "chooser": "选择要添加到常用项目的文件夹",
   "chooseFailed": "无法选择文件夹，请直接输入目录路径。"
 }

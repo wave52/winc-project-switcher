@@ -52,6 +52,7 @@
   "invalidId": "專案識別碼無效。",
   "localImage": "請選取本機圖片。",
   "smallPng": "請選取較小的 PNG 圖片。",
+  "iconFailed": "無法轉換這張圖片，請選擇 PNG、JPEG 或 WebP 圖片。",
   "chooser": "選取要加入常用專案的資料夾",
   "chooseFailed": "無法選取資料夾，請直接輸入路徑。"
 }

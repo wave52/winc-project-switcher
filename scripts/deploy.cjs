@@ -6,10 +6,13 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..'),
   source = path.join(root, 'plugins', 'project-switcher');
 const mac = process.platform === 'darwin';
+const win = process.platform === 'win32';
 const cli = process.env.WINC_CLI || (mac ? '/Applications/winc.app/Contents/MacOS/winc' : 'winc');
 const config = mac
   ? path.join(os.homedir(), 'Library/Application Support')
-  : process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
+  : win
+    ? process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming')
+    : process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
 const app = process.env.WINC_SUPPORT || path.join(config, 'winc');
 const data = process.env.WINC_DATA || require(path.join(source, 'projects.cjs')).dataDir;
 const manifest = require(path.join(source, 'plugin.json'));
@@ -19,7 +22,9 @@ if (manifest.main.binaries) {
   manifest.main.command = "node '${plugin:dir}/main.cjs'";
   manifest.main.files = manifest.main.files.filter((name) => name !== 'main.cjs');
   const grant = manifest.permissions.find((p) => p.kind === 'process');
+  if (!grant) throw Error('Missing process permission for local development');
   Object.assign(grant, { command: 'node', args: ['${plugin:dir}/main.cjs'] });
+  manifest.permissions = manifest.permissions.filter((p) => p.kind !== 'process' || p === grant);
 }
 const legacyId = 'local.project-switcher';
 if (

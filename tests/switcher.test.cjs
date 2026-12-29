@@ -36,11 +36,18 @@ function client(t, home) {
   const binary = process.env.SWITCHER_BINARY;
   const args = binary ? [] : [path.resolve(__dirname, '../plugins/project-switcher/main.cjs')];
   const child = spawn(binary || process.execPath, args, {
-    env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home },
+    env: {
+      ...process.env,
+      HOME: home,
+      XDG_CONFIG_HOME: home,
+      APPDATA: home,
+      USERPROFILE: home,
+    },
     stdio: ['pipe', 'pipe', 'inherit'],
   });
   t.after(() => child.kill());
   const queue = [];
+  const notifications = [];
   let data = Buffer.alloc(0),
     wake = null;
   child.stdout.on('data', (part) => {
@@ -50,7 +57,9 @@ function client(t, home) {
       if (i < 0) return;
       const n = Number(/Content-Length: (\d+)/.exec(data.toString('ascii', 0, i))[1]);
       if (data.length < i + 4 + n) return;
-      queue.push(JSON.parse(data.toString('utf8', i + 4, i + 4 + n)));
+      const msg = JSON.parse(data.toString('utf8', i + 4, i + 4 + n));
+      if (msg.method === 'winc/notify') notifications.push(msg.params?.message);
+      queue.push(msg);
       data = data.subarray(i + 4 + n);
       wake?.();
     }
@@ -93,7 +102,7 @@ function client(t, home) {
     send(null, { id: r.id, result: { projects: list } });
     await rendered('add');
   }
-  return { act, rendered, send, take, start };
+  return { act, rendered, send, take, start, notifications };
 }
 test('both add routes, search, grouping, removal, persistence, SSH and subfolder', async (t) => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'switch-test-'));
@@ -162,6 +171,16 @@ test('recent entry and current project stay distinct', async (t) => {
   act('pick' + m.id(c));
   await rendered('open' + m.id(c));
 });
+test('workspaceChanged with null params does not report a protocol error', async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'switch-test-'));
+  t.after(() => fs.rmSync(home, { force: true, recursive: true }));
+  const { act, rendered, send, start, notifications } = client(t, home);
+  await start();
+  send('workspaceChanged', null);
+  act('manage');
+  await rendered('trash' + m.id(a));
+  assert.deepEqual(notifications, []);
+});
 
 test('custom icon overrides the project PNG and can be reset without editing the workspace', async (t) => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'icon-test-'));
@@ -194,7 +213,13 @@ test('custom icon overrides the project PNG and can be reset without editing the
  `;
   require('node:child_process').execFileSync(process.execPath, ['-e', script], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home },
+    env: {
+      ...process.env,
+      HOME: home,
+      XDG_CONFIG_HOME: home,
+      APPDATA: home,
+      USERPROFILE: home,
+    },
   });
   assert.deepEqual(fs.readFileSync(path.join(local, 'icon.png')), png);
 });

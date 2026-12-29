@@ -52,6 +52,7 @@
   "invalidId": "Invalid project ID.",
   "localImage": "Choose a local image.",
   "smallPng": "Choose a smaller PNG image.",
+  "iconFailed": "Could not convert this image. Choose a PNG, JPEG or WebP image.",
   "chooser": "Choose folders to add to favorites",
   "chooseFailed": "Could not open the folder picker. Enter the path instead."
 }

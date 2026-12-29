@@ -93,7 +93,7 @@ async function click(v, action) {
   }
   if (action === 'here' && key(current)) return add(v, [current]);
   if (action === 'savepath') return add(v, [model.folder(v.path)]);
-  if (action === 'browse' && process.platform === 'darwin') {
+  if (action === 'browse' && (process.platform === 'darwin' || process.platform === 'win32')) {
     if (v.choosing) return;
     v.choosing = true;
     try {
@@ -146,12 +146,19 @@ async function click(v, action) {
     return refresh();
   }
   if (action === 'icon') {
-    const extensions = process.platform === 'darwin' ? ['png', 'jpg', 'jpeg', 'webp'] : ['png'];
+    const extensions =
+      process.platform === 'darwin' || process.platform === 'win32'
+        ? ['png', 'jpg', 'jpeg', 'webp']
+        : ['png'];
     return send('chooseFile', { title: t('chooseIcon'), extensions }, async (result) => {
       if (result.paths?.length) {
-        await model.setIcon(k, result.paths[0]);
-        refresh();
-        notify(t('iconUpdated'));
+        try {
+          await model.setIcon(k, result.paths[0]);
+          refresh();
+          notify(t('iconUpdated'));
+        } catch (e) {
+          report(e);
+        }
       }
     });
   }
@@ -161,7 +168,9 @@ async function click(v, action) {
     notify(t('iconReset'));
   }
 }
-async function receive({ id: request, method, params: p = {}, result, error }) {
+async function receive({ id: request, method, params, result, error }) {
+  const emptyParams = params == null || typeof params !== 'object';
+  const p = emptyParams ? {} : params;
   if (request != null && pending.has(request)) {
     const reply = pending.get(request);
     pending.delete(request);
@@ -184,7 +193,7 @@ async function receive({ id: request, method, params: p = {}, result, error }) {
   }
   if (method === 'winc/exit') process.exit(0);
   if (method === 'winc/initialize' || method === 'winc/workspaceChanged') {
-    current = Object.hasOwn(p, 'workspace') ? p.workspace : p;
+    current = emptyParams ? null : Object.hasOwn(p, 'workspace') ? p.workspace : p;
     if (ready) refresh();
     return;
   }

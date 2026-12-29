@@ -20,6 +20,8 @@ jobs:
             runner: ubuntu-24.04-arm
           - target: linux-x64
             runner: ubuntu-24.04
+          - target: windows-x64
+            runner: windows-latest
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     steps:
@@ -70,7 +72,7 @@ jobs:
           tag="v$(node -p 'require("./package.json").version')"
           cat > "$RUNNER_TEMP/notes.md" <<NOTES
           Install **project-switcher.zip** via Winc Settings → Plugins → Add Plugin.
-          Winc downloads the matching macOS or Linux executable. No separate Node.js installation is needed.
+          Winc downloads the matching macOS, Linux or Windows executable. No separate Node.js installation is needed.
 
           [Build log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Source]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)
           NOTES

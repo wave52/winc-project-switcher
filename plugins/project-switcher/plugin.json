@@ -14,12 +14,20 @@
       "command": "${plugin:dir}/.winc-bin/project-switcher"
     },
     {
+      "kind": "process",
+      "command": "${plugin:dir}/.winc-bin/project-switcher.exe"
+    },
+    {
       "kind": "file",
       "scope": "all"
     }
   ],
   "main": {
-    "command": "${plugin:dir}/.winc-bin/project-switcher",
+    "command": {
+      "macos": "${plugin:dir}/.winc-bin/project-switcher",
+      "linux": "${plugin:dir}/.winc-bin/project-switcher",
+      "windows": "${plugin:dir}/.winc-bin/project-switcher.exe"
+    },
     "files": [
       "main.cjs",
       "projects.cjs",
@@ -75,6 +83,7 @@
   },
   "platforms": [
     "macos",
-    "linux"
+    "linux",
+    "windows"
   ]
 }

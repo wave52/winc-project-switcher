@@ -11,7 +11,7 @@
 
 ## 安装
 
-支持 Winc 0.4.0+，适用于 macOS 和 Linux（arm64、x64）。
+支持 Winc 0.4.0+，适用于 macOS、Linux（arm64、x64）和 Windows（x64）。
 
 [下载 project-switcher.zip](https://github.com/wave52/winc-project-switcher/releases/latest/download/project-switcher.zip)，在「设置 → 插件 → 添加插件」中选择该 ZIP，启用「项目切换器」。Winc 会下载对应平台的程序。
 

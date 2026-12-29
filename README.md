@@ -11,7 +11,7 @@ Switch between projects in a single [Winc](https://github.com/DEEIX-AI/Winc) win
 
 ## Install
 
-Supports Winc 0.4.0+ on macOS and Linux (arm64 and x64).
+Supports Winc 0.4.0+ on macOS and Linux (arm64 and x64) and Windows (x64).
 
 [Download project-switcher.zip](https://github.com/wave52/winc-project-switcher/releases/latest/download/project-switcher.zip). In **Settings → Plugins → Add Plugin**, select the ZIP and enable **Project Switcher**. Winc downloads the matching executable.
 

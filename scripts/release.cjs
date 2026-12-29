@@ -7,8 +7,9 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const folder = path.join(root, 'plugins/project-switcher');
 const source = require(path.join(folder, 'plugin.json'));
-const command = '${plugin:dir}/.winc-bin/project-switcher';
-const targets = ['macos-arm64', 'macos-x64', 'linux-arm64', 'linux-x64'];
+const program = '${plugin:dir}/.winc-bin/project-switcher';
+const commands = { macos: program, linux: program, windows: program + '.exe' };
+const targets = ['macos-arm64', 'macos-x64', 'linux-arm64', 'linux-x64', 'windows-x64'];
 const version = require('../package.json').version;
 
 function releaseManifest(repository, assets) {
@@ -16,6 +17,10 @@ function releaseManifest(repository, assets) {
   assert.match(version, /^\d+\.\d+\.\d+$/);
   assert.equal(source.version, version, 'Bump both versions before release');
   const manifest = structuredClone(source);
+  for (const target of targets) {
+    const platform = target.split('-')[0];
+    assert(manifest.platforms.includes(platform), 'Missing platform ' + platform);
+  }
   const binaries = {};
   for (const target of targets) {
     const name = 'project-switcher-' + target + '.zip';
@@ -27,12 +32,19 @@ function releaseManifest(repository, assets) {
     if (asset.browser_download_url) assert.equal(asset.browser_download_url, url);
     binaries[target] = { url, sha256: asset.digest.slice(7), size: asset.size };
   }
-  manifest.main.command = command;
+  manifest.main.command = commands;
   manifest.main.binaries = binaries;
   manifest.main.files = [...new Set(['main.cjs', ...source.main.files])];
   const processGrant = manifest.permissions.findIndex((p) => p.kind === 'process');
   assert(processGrant >= 0);
-  manifest.permissions[processGrant] = { kind: 'process', command };
+  const permissions = manifest.permissions.filter((p) => p.kind !== 'process');
+  permissions.splice(
+    processGrant,
+    0,
+    { kind: 'process', command: program },
+    { kind: 'process', command: program + '.exe' }
+  );
+  manifest.permissions = permissions;
   return manifest;
 }
 
